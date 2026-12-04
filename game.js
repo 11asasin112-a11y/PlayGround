@@ -21,8 +21,15 @@ function renderEmptyGame() {
   $('ai-grave-count').textContent = '00';
   $('player-grave-count').textContent = '00';
   $('backrow-count').textContent = '00 / 03';
-  $('hand-count').textContent = 'HAND / 00';
-  $('hand').innerHTML = '<p class="empty-hand">カードデータはすべて削除されました。</p>';
+  $('hand-count').textContent = 'HAND / 01';
+  $('hand').innerHTML = `
+    <article class="hand-card monster-card" aria-label="カード名11 モンスターカード">
+      <span class="hand-card-type">MONSTER</span>
+      <h3>カード名11</h3>
+      <p>ステータス未登録</p>
+      <strong>ATK ?  DEF ?</strong>
+    </article>
+  `;
   $('selection-title').textContent = 'カードデータがありません';
   $('selection-detail').textContent = 'カードが登録されるまでデュエルを開始できません';
   $('action-buttons').replaceChildren();
