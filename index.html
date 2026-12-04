@@ -18,7 +18,7 @@
 
     <section class="table" aria-label="デュエルフィールド">
       <div class="player-strip opponent-strip">
-        <div class="identity"><span class="seat">OPPONENT</span><strong>深海の観測者</strong><small id="ai-state">思考中ではありません</small></div>
+        <div class="identity"><span class="seat">OPPONENT</span><strong>対戦相手</strong><small id="ai-state">カード未登録</small></div>
         <div class="life-block"><span>LIFE POINTS</span><strong id="ai-lp">8000</strong><div class="life-track"><i id="ai-life-bar"></i></div></div>
         <div class="resource"><span>DECK</span><strong id="ai-deck-count">20</strong></div>
         <div class="resource"><span>GRAVE</span><strong id="ai-grave-count">00</strong></div>
@@ -39,7 +39,7 @@
       </div>
 
       <div class="player-strip player-strip-bottom">
-        <div class="identity"><span class="seat">YOU</span><strong>青き航海者</strong><small id="player-status">あなたのターンです</small></div>
+        <div class="identity"><span class="seat">YOU</span><strong>プレイヤー</strong><small id="player-status">カード未登録</small></div>
         <div class="life-block"><span>LIFE POINTS</span><strong id="player-lp">8000</strong><div class="life-track"><i id="player-life-bar"></i></div></div>
         <div class="resource"><span>DECK</span><strong id="player-deck-count">20</strong></div>
         <div class="resource"><span>GRAVE</span><strong id="player-grave-count">00</strong></div>
@@ -47,12 +47,12 @@
     </section>
 
     <section class="hand-area">
-      <div class="hand-heading"><div><span class="eyebrow">YOUR HAND</span><strong id="hand-count">HAND / 05</strong></div><div class="hand-note">カードを選択してアクションを実行</div></div>
+      <div class="hand-heading"><div><span class="eyebrow">YOUR HAND</span><strong id="hand-count">HAND / 00</strong></div><div class="hand-note">カードデータは登録されていません</div></div>
       <div class="hand" id="hand"></div>
     </section>
 
     <footer class="controlbar">
-      <div class="selection-readout"><span class="eyebrow">ACTION</span><strong id="selection-title">カードを選択してください</strong><small id="selection-detail">手札またはフィールドのカードをクリック</small></div>
+      <div class="selection-readout"><span class="eyebrow">STATUS</span><strong id="selection-title">カードデータがありません</strong><small id="selection-detail">カードが登録されるまでデュエルを開始できません</small></div>
       <div class="action-buttons" id="action-buttons"></div>
       <button class="end-button" id="end-turn">ターン終了<span>END TURN</span></button>
     </footer>
@@ -61,11 +61,10 @@
 
   <dialog id="rules-dialog">
     <div class="dialog-head"><span class="eyebrow">DUEL PROTOCOL</span><button id="close-rules">閉じる</button></div>
-    <h2>遊び方</h2>
-    <p>自分のターンに手札のモンスターを１体召喚し、攻撃表示か守備表示で配置します。攻撃表示のモンスターはバトルフェイズに相手のモンスターか相手プレイヤーを攻撃できます。</p>
-    <p>魔法カードは選んで発動、罠カードはセットします。セットした罠は相手の攻撃時に自動で発動します。モンスター効果・魔法・戦闘で相手のライフを０にすれば勝利です。</p>
-    <p>先攻はドローなし。各ターン開始時に１枚ドローします。デッキ切れ、またはライフ０で敗北します。</p>
-    <button class="primary-button" id="start-duel">デュエルを開始</button>
+    <h2>デュエル停止中</h2>
+    <p>このゲームからすべてのカードデータとデッキを削除しました。</p>
+    <p>カードが登録されていないため、デュエルを開始できません。</p>
+    <button class="primary-button" id="start-duel" disabled>デュエルを開始できません</button>
   </dialog>
 
   <dialog id="result-dialog"><span class="eyebrow">DUEL RESULT</span><h2 id="result-title">勝利</h2><p id="result-copy"></p><button class="primary-button" id="rematch">もう一度プレイ</button></dialog>

@@ -1,64 +1,36 @@
-const cards = [
-  {name:'深潮の航海士', type:'monster', atk:1700, def:1200, text:'召喚時、カードを１枚引く。', effect:'draw'},
-  {name:'蒼晶の守り手', type:'monster', atk:1200, def:2100, text:'守備に秀でた深海の番人。'},
-  {name:'碧海の狙撃魚', type:'monster', atk:1900, def:900, text:'攻撃力で押し切る小型の捕食者。'},
-  {name:'深海の巨鯨', type:'monster', atk:2300, def:1800, text:'この海域を支配する巨体。'},
-  {name:'泡影の幻術師', type:'monster', atk:1500, def:1500, text:'召喚時、相手に500ダメージ。', effect:'burn'},
-  {name:'潮騒の修復師', type:'monster', atk:1000, def:1800, text:'召喚時、自分のLPを700回復。', effect:'heal'},
-  {name:'蒼雷の海竜', type:'monster', atk:2100, def:1400, text:'雷鳴とともに現れる海竜。'},
-  {name:'深淵の観測者', type:'monster', atk:1600, def:1600, text:'召喚時、デッキから１枚引く。', effect:'draw'},
-  {name:'静寂の甲羅兵', type:'monster', atk:900, def:2300, text:'硬い甲羅で攻撃を受け止める。'},
-  {name:'群青の剣士', type:'monster', atk:1800, def:1300, text:'バランスの取れた海底戦士。'},
-  {name:'満ち引きの奇跡', type:'spell', text:'自分のLPを1200回復する。', effect:'healSpell'},
-  {name:'深海圧縮波', type:'spell', text:'相手に900ダメージを与える。', effect:'burnSpell'},
-  {name:'海溝の閃光', type:'spell', text:'相手の最も強いモンスターを破壊。', effect:'destroy'},
-  {name:'蒼の増幅陣', type:'spell', text:'自分のモンスター１体の攻撃力を700上げる。', effect:'boost'},
-  {name:'潮流反転', type:'spell', text:'カードを２枚引く。', effect:'drawTwo'},
-  {name:'深度警戒網', type:'trap', text:'攻撃宣言時、攻撃モンスターを破壊。', effect:'trapDestroy'},
-  {name:'青壁の結界', type:'trap', text:'攻撃宣言時、受ける戦闘ダメージを無効。', effect:'trapGuard'},
-  {name:'海底の反撃', type:'trap', text:'攻撃宣言時、相手に800ダメージ。', effect:'trapBurn'}
-];
 const $ = (id) => document.getElementById(id);
-const state = { player:{lp:8000,deck:[],hand:[],field:Array(5).fill(null),back:Array(3).fill(null),grave:[]}, ai:{lp:8000,deck:[],hand:[],field:Array(5).fill(null),back:Array(3).fill(null),grave:[]}, turn:1, phase:'main', selected:null, selectedField:null, selectedBack:null, summoned:false, aiSummoned:false, busy:false, over:false, started:false };
-let toastTimer;
-function makeCard(def){return {...def,id:Math.random().toString(36).slice(2,10),attacked:false,boost:0,stance:'attack',hidden:false}}
-function freshDeck(){const recipe=[0,1,2,3,4,5,6,7,8,9,0,1,10,11,12,13,14,15,16,17];return recipe.map(i=>makeCard(cards[i])).sort(()=>Math.random()-.5)}
-function init(){state.player.deck=freshDeck();state.ai.deck=freshDeck();state.player.hand=[];state.ai.hand=[];state.player.field.fill(null);state.ai.field.fill(null);state.player.back.fill(null);state.ai.back.fill(null);state.player.grave=[];state.ai.grave=[];state.player.lp=8000;state.ai.lp=8000;state.turn=1;state.phase='main';state.summoned=false;state.aiSummoned=false;state.over=false;state.busy=false;state.started=true;state.selected=null;state.selectedField=null;state.selectedBack=null;for(let i=0;i<5;i++){draw(state.player,false);draw(state.ai,false)}render();toast('デュエル開始。あなたのターンです。')}
-function draw(side, announce=true){if(!side.deck.length){finish(side===state.player?'ai':'player','デッキがなくなりました。');return null}const card=side.deck.pop();side.hand.push(card);if(announce)toast(`${side===state.player?'あなた':'相手'}はカードを１枚ドロー。`);return card}
-function cardType(card){return card.type==='monster'?'MONSTER':card.type==='spell'?'SPELL':'TRAP'}
-function atk(card){return card.atk+(card.boost||0)}
-function safeText(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
-function cardFace(card, index, owner){if(!card)return `<span class="empty-mark">OPEN ZONE</span>`;if(card.hidden)return `<div class="hidden-label">SET CARD</div>`;if(card.type!=='monster')return `<div class="hidden-label">${card.type==='trap'?'SET TRAP':'SET SPELL'}</div>`;return `<div class="zone-face"><span class="zone-tag">${card.stance==='defense'?'DEFENSE':'ATTACK'}</span><strong class="zone-name">${safeText(card.name)}</strong><span class="zone-stats"><span>ATK ${atk(card)}</span><span>${card.stance==='defense'?'DEF':'DEF'} ${card.def}</span></span></div>`}
-function renderZones(){for(const [id,side,kind] of [['ai-field',state.ai,'field'],['player-field',state.player,'field'],['player-backrow',state.player,'back']]){const root=$(id);root.innerHTML='';side[kind].forEach((card,i)=>{const zone=document.createElement('button');zone.type='button';zone.className=`zone ${card?'filled':'empty'} ${card?.stance==='defense'?'stance':''} ${card?.hidden?'hidden-card':''}`;zone.dataset.index=String(i);zone.setAttribute('aria-label',`${kind==='field'?'モンスター':'魔法・罠'}ゾーン ${i+1}${card?`: ${card.name}`:''}`);zone.innerHTML=`<span class="zone-index" hidden>${i+1}</span>${cardFace(card,i,side)}`;if(id==='player-field'&&state.selectedField===i)zone.classList.add('selected-zone');if(id==='player-backrow'&&state.selectedBack===i)zone.classList.add('selected-zone');if(id==='ai-field'&&state.phase==='battle'&&state.selectedField!==null)zone.classList.add('targetable');zone.addEventListener('click',()=>onZoneClick(id,i));root.appendChild(zone)})}}
-function renderHand(){const root=$('hand');root.innerHTML='';state.player.hand.forEach((card,i)=>{const button=document.createElement('button');button.type='button';button.className=`hand-card ${card.type} ${state.selected===i?'selected':''}`;button.innerHTML=`<span class="card-type">${cardType(card)}</span><h3>${safeText(card.name)}</h3>${card.type==='monster'?`<span class="card-stats">ATK ${card.atk}　DEF ${card.def}</span>`:''}<p>${safeText(card.text)}</p>`;button.addEventListener('click',()=>{state.selected=i;state.selectedField=null;state.selectedBack=null;render()});root.appendChild(button)});$('hand-count').textContent=`HAND / ${String(state.player.hand.length).padStart(2,'0')}`}
-function renderActions(){const buttons=$('action-buttons');buttons.innerHTML='';const selected=state.selected===null?null:state.player.hand[state.selected];$('selection-title').textContent=selected?selected.name:(state.selectedField!==null?state.player.field[state.selectedField]?.name||'フィールドカード':'カードを選択してください');$('selection-detail').textContent=selected?selected.text:(state.phase==='battle'?'攻撃するモンスターを選択し、攻撃対象を指定':'手札またはフィールドのカードをクリック');const add=(label,fn,disabled=false)=>{const b=document.createElement('button');b.type='button';b.className='action-button';b.textContent=label;b.disabled=disabled||state.busy||state.over;b.addEventListener('click',fn);buttons.appendChild(b)};
- if(selected&&state.phase==='main'){
-  if(selected.type==='monster'){add('攻撃表示で召喚',()=>summon('attack'),state.summoned||state.player.field.every(Boolean));add('守備表示でセット',()=>summon('defense'),state.summoned||state.player.field.every(Boolean))}
-  else if(selected.type==='spell'){add('魔法を発動',activateSpell,state.player.field.every(Boolean)&&selected.effect==='boost')}
-  else add('罠をセット',setBackrow,state.player.back.every(Boolean));
- }
- if(state.phase==='main')add('バトルフェイズへ',()=>{state.phase='battle';state.selected=null;state.selectedField=null;toast('バトルフェイズ。攻撃するモンスターを選択。');render()});
- if(state.phase==='battle'){add('メインフェイズへ',()=>{state.phase='main';state.selectedField=null;render()});if(state.selectedField!==null){const c=state.player.field[state.selectedField];if(c?.type==='monster')add(c.attacked?'攻撃済み':'選択モンスターで攻撃',attackSelected,c.attacked||c.stance!=='attack')}}
+
+function renderEmptyGame() {
+  const emptyLabel = '<span class="empty-mark">NO CARD DATA</span>';
+  ['ai-field', 'player-field', 'player-backrow'].forEach((id) => {
+    $(id).innerHTML = emptyLabel;
+  });
+
+  $('match-status').textContent = 'NO CARD DATA';
+  $('turn-label').textContent = 'TURN --';
+  $('phase-label').textContent = 'DUEL UNAVAILABLE';
+  $('turn-hint').textContent = 'カードデータがありません';
+  $('ai-state').textContent = 'カード未登録';
+  $('player-status').textContent = 'カード未登録';
+  $('ai-lp').textContent = '8000';
+  $('player-lp').textContent = '8000';
+  $('ai-life-bar').style.width = '100%';
+  $('player-life-bar').style.width = '100%';
+  $('ai-deck-count').textContent = '00';
+  $('player-deck-count').textContent = '00';
+  $('ai-grave-count').textContent = '00';
+  $('player-grave-count').textContent = '00';
+  $('backrow-count').textContent = '00 / 03';
+  $('hand-count').textContent = 'HAND / 00';
+  $('hand').innerHTML = '<p class="empty-hand">カードデータはすべて削除されました。</p>';
+  $('selection-title').textContent = 'カードデータがありません';
+  $('selection-detail').textContent = 'カードが登録されるまでデュエルを開始できません';
+  $('action-buttons').replaceChildren();
+  $('end-turn').disabled = true;
+  $('match-status').textContent = 'NO CARD DATA';
+  $('rules-button').addEventListener('click', () => $('rules-dialog').showModal());
+  $('close-rules').addEventListener('click', () => $('rules-dialog').close());
+  $('start-duel').disabled = true;
 }
-function render(){renderZones();renderHand();renderActions();$('ai-lp').textContent=state.ai.lp.toLocaleString('ja-JP');$('player-lp').textContent=state.player.lp.toLocaleString('ja-JP');$('ai-life-bar').style.width=`${Math.max(0,state.ai.lp/8000*100)}%`;$('player-life-bar').style.width=`${Math.max(0,state.player.lp/8000*100)}%`;$('ai-deck-count').textContent=String(state.ai.deck.length).padStart(2,'0');$('player-deck-count').textContent=String(state.player.deck.length).padStart(2,'0');$('ai-grave-count').textContent=String(state.ai.grave.length).padStart(2,'0');$('player-grave-count').textContent=String(state.player.grave.length).padStart(2,'0');$('backrow-count').textContent=`${String(state.player.back.filter(Boolean).length).padStart(2,'0')} / 03`;$('turn-label').textContent=`TURN ${String(state.turn).padStart(2,'0')}`;$('phase-label').textContent=state.phase==='main'?'YOUR MAIN PHASE':'YOUR BATTLE PHASE';$('turn-hint').textContent=state.phase==='main'?'SUMMON • SET • PREPARE':'SELECT A MONSTER TO ATTACK';$('ai-state').textContent=state.busy?'行動中…':'待機中';$('player-status').textContent=state.busy?'相手のターンです':'あなたのターンです';const phaseIdx=state.phase==='main'?2:3;document.querySelectorAll('.phase-track i').forEach((el,i)=>el.classList.toggle('active',i<=phaseIdx));$('end-turn').disabled=state.busy||state.over;$('match-status').textContent=state.over?'MATCH COMPLETE':'MATCH IN PROGRESS'}
-function toast(message){const el=$('toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2200)}
-function summon(stance){if(state.selected===null||state.summoned)return;const card=state.player.hand[state.selected];const spot=state.player.field.findIndex(x=>!x);if(spot<0)return;state.player.hand.splice(state.selected,1);card.stance=stance;state.player.field[spot]=card;state.summoned=true;state.selected=null;toast(`${card.name}を${stance==='attack'?'攻撃':'守備'}表示で召喚。`);onSummon(card,state.player,state.ai);render()}
-function onSummon(card,owner,opponent){if(card.effect==='draw')draw(owner);if(card.effect==='burn')damage(opponent,500);if(card.effect==='heal')heal(owner,700)}
-function activateSpell(){if(state.selected===null)return;const card=state.player.hand[state.selected];if(card.type!=='spell')return;state.player.hand.splice(state.selected,1);state.player.grave.push(card);state.selected=null;applySpell(card,state.player,state.ai);render()}
-function applySpell(card,owner,opponent){switch(card.effect){case'healSpell':heal(owner,1200);toast('満ち引きの奇跡。LPを1200回復。');break;case'burnSpell':damage(opponent,900);toast('深海圧縮波。相手に900ダメージ。');break;case'destroy':{const targets=opponent.field.map((c,i)=>({c,i})).filter(x=>x.c).sort((a,b)=>atk(b.c)-atk(a.c));if(targets.length){destroyCard(opponent,'field',targets[0].i);toast(`${targets[0].c.name}を破壊。`)}else toast('相手の場にモンスターがいない。');break}case'boost':{const target=owner.field.find(c=>c);if(target){target.boost+=700;toast(`${target.name}の攻撃力が700アップ。`)}break}case'drawTwo':draw(owner);draw(owner);toast('潮流反転。カードを２枚ドロー。');break}}
-function setBackrow(){if(state.selected===null)return;const card=state.player.hand[state.selected],spot=state.player.back.findIndex(x=>!x);if(spot<0)return;card.hidden=true;state.player.back[spot]=card;state.player.hand.splice(state.selected,1);state.selected=null;toast('カードを裏側表示でセット。');render()}
-function damage(side,amount){side.lp=Math.max(0,side.lp-amount);render();if(side.lp===0)finish(side===state.player?'ai':'player','ライフポイントが０になりました。')}
-function heal(side,amount){side.lp=Math.min(8000,side.lp+amount)}
-function destroyCard(side,zone,index){const card=side[zone][index];if(!card)return;side[zone][index]=null;card.hidden=false;side.grave.push(card)}
-function onZoneClick(id,index){if(state.busy||state.over)return;if(id==='player-field'){const card=state.player.field[index];if(state.phase==='battle'&&card){state.selectedField=index;state.selected=null;state.selectedBack=null;render();return}if(state.phase==='main'&&card){state.selectedField=index;state.selected=null;render();return}return}if(id==='ai-field'&&state.phase==='battle'&&state.selectedField!==null){doAttack(index);return}if(id==='player-backrow'){const card=state.player.back[index];if(card){state.selectedBack=index;state.selectedField=null;state.selected=null;render()}}}
-function attackSelected(){if(state.selectedField===null)return;const foes=state.ai.field.map((c,i)=>c?`${i+1}: ${c.name} (${c.stance==='defense'?'DEF '+c.def:'ATK '+atk(c)})`:`${i+1}: 空き`).join('\n');const choice=window.prompt(`攻撃対象を番号で選択。\n0: 相手プレイヤーへ直接攻撃\n${foes}`,'0');if(choice===null)return;const n=Number(choice);if(!Number.isInteger(n)||n<0||n>5){toast('０〜５の番号を入力してください。');return}if(n===0){doAttack(null);return}if(!state.ai.field[n-1]){toast('そのゾーンにはモンスターがいません。');return}doAttack(n-1)}
-function doAttack(targetIndex){const attacker=state.player.field[state.selectedField];if(!attacker||attacker.attacked||attacker.stance!=='attack')return;const trapIndex=state.ai.back.findIndex(c=>c&&c.type==='trap');if(trapIndex>=0){const trap=state.ai.back[trapIndex];state.ai.back[trapIndex]=null;state.ai.grave.push(trap);if(trap.effect==='trapDestroy'){destroyCard(state.player,'field',state.selectedField);toast(`相手の${trap.name}が発動。攻撃モンスターを破壊。`);state.selectedField=null;render();return}if(trap.effect==='trapGuard'){attacker.attacked=true;toast(`相手の${trap.name}が発動。攻撃を無効。`);state.selectedField=null;render();return}if(trap.effect==='trapBurn')damage(state.player,800)}attacker.attacked=true;if(targetIndex===null){damage(state.ai,atk(attacker));toast(`${attacker.name}の直接攻撃。${atk(attacker)}ダメージ。`)}else{const defender=state.ai.field[targetIndex];if(!defender)return;if(defender.stance==='defense'){const delta=atk(attacker)-defender.def;if(delta>0){destroyCard(state.ai,'field',targetIndex);toast(`${defender.name}を戦闘破壊。`)}else if(delta<0){damage(state.player,Math.abs(delta));toast(`守備モンスターに阻まれ、${Math.abs(delta)}ダメージ。`)}else toast('攻撃は守備モンスターに阻まれた。')}else{const delta=atk(attacker)-atk(defender);if(delta>0){destroyCard(state.ai,'field',targetIndex);damage(state.ai,delta);toast(`${defender.name}を破壊。${delta}ダメージ。`)}else if(delta<0){destroyCard(state.player,'field',state.selectedField);damage(state.player,Math.abs(delta));toast(`${attacker.name}が破壊され、${Math.abs(delta)}ダメージ。`)}else{destroyCard(state.ai,'field',targetIndex);destroyCard(state.player,'field',state.selectedField);toast('攻撃力が同じ。両モンスターが破壊。')}}}state.selectedField=null;render()}
-function endTurn(){if(state.busy||state.over)return;if(state.phase==='main'&&state.player.field.some(c=>c&&!c.attacked)){state.phase='battle';toast('先にバトルフェイズへ進むこともできます。');render();return}state.selected=null;state.selectedField=null;state.phase='main';state.busy=true;render();toast('相手のターン。');setTimeout(aiTurn,700)}
-function aiTurn(){if(state.over)return;draw(state.ai);if(state.over)return;const open=state.ai.field.findIndex(c=>!c);if(open>=0&&!state.aiSummoned){const candidates=state.ai.hand.filter(c=>c.type==='monster').sort((a,b)=>atk(b)-atk(a));if(candidates.length){const card=candidates[0],i=state.ai.hand.indexOf(card);state.ai.hand.splice(i,1);card.stance=card.def>card.atk?'defense':'attack';state.ai.field[open]=card;state.aiSummoned=true;onSummon(card,state.ai,state.player);toast(`相手は${card.name}を召喚。`);render()}}
- const spell=state.ai.hand.find(c=>c.type==='spell');if(spell){state.ai.hand.splice(state.ai.hand.indexOf(spell),1);state.ai.grave.push(spell);applySpell(spell,state.ai,state.player);render()}
- const trap=state.ai.hand.find(c=>c.type==='trap'),backIdx=state.ai.back.findIndex(c=>!c);if(trap&&backIdx>=0){state.ai.hand.splice(state.ai.hand.indexOf(trap),1);trap.hidden=true;state.ai.back[backIdx]=trap}
- const attackers=state.ai.field.filter(c=>c&&c.stance==='attack'&&!c.attacked);for(const attacker of attackers){if(state.over)break;const ownIndex=state.ai.field.indexOf(attacker),trapSlot=state.player.back.findIndex(c=>c&&c.type==='trap');if(trapSlot>=0){const playerTrap=state.player.back[trapSlot];state.player.back[trapSlot]=null;state.player.grave.push(playerTrap);if(playerTrap.effect==='trapDestroy'){destroyCard(state.ai,'field',ownIndex);toast(`あなたの${playerTrap.name}が発動。相手モンスターを破壊。`);render();continue}if(playerTrap.effect==='trapGuard'){attacker.attacked=true;toast(`あなたの${playerTrap.name}が発動。攻撃を無効。`);render();continue}if(playerTrap.effect==='trapBurn')damage(state.ai,800)}const targets=state.player.field.map((c,i)=>({c,i})).filter(x=>x.c);if(!targets.length){damage(state.player,atk(attacker));toast(`相手の${attacker.name}が直接攻撃。${atk(attacker)}ダメージ。`)}else{targets.sort((a,b)=>{const av=a.c.stance==='defense'?a.c.def:atk(a.c),bv=b.c.stance==='defense'?b.c.def:atk(b.c);return av-bv});const target=targets[0],defender=target.c;const defense=defender.stance==='defense';const compare=atk(attacker)-(defense?defender.def:atk(defender));if(compare>0){destroyCard(state.player,'field',target.i);if(!defense)damage(state.player,compare);toast(`相手の${attacker.name}が${defender.name}を破壊。`)}else if(compare<0){destroyCard(state.ai,'field',ownIndex);if(defense)damage(state.ai,Math.abs(compare));else damage(state.player,Math.abs(compare));toast(`${defender.name}が相手モンスターを撃退。`)}else if(!defense){destroyCard(state.player,'field',target.i);destroyCard(state.ai,'field',ownIndex);toast('相打ち。両モンスターが破壊。')}else toast('守備モンスターが攻撃を防いだ。')}attacker.attacked=true;render()}
- if(state.over)return;state.ai.field.forEach(c=>{if(c)c.attacked=false});state.turn++;state.summoned=false;state.aiSummoned=false;state.busy=false;state.phase='main';draw(state.player);if(state.over)return;state.selected=null;state.selectedField=null;render();toast('あなたのターンです。カードをドロー。')}
-function finish(winner,reason){if(state.over)return;state.over=true;state.busy=false;const won=winner==='player';$('result-title').textContent=won?'勝利':'敗北';$('result-title').style.color=won?'var(--cyan)':'var(--red)';$('result-copy').textContent=reason;render();$('result-dialog').showModal()}
-$('end-turn').addEventListener('click',endTurn);$('rules-button').addEventListener('click',()=>$('rules-dialog').showModal());$('close-rules').addEventListener('click',()=>$('rules-dialog').close());$('start-duel').addEventListener('click',()=>{$('rules-dialog').close();if(!state.started)init()});$('rematch').addEventListener('click',()=>{$('result-dialog').close();init()});
-init();
+
+renderEmptyGame();
