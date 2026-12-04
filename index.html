@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#061426">
+  <link rel="icon" href="data:,">
+  <title>DEEP BLUE — Duel Protocol</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="game-shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-kicker">DUEL PROTOCOL / 01</span><h1>DEEP <span>BLUE</span></h1></div>
+      <div class="match-info"><span class="live-dot"></span><span id="match-status">MATCH IN PROGRESS</span><span class="divider"></span><span id="turn-label">TURN 01</span></div>
+      <button class="quiet-button" id="rules-button">RULES</button>
+    </header>
+
+    <section class="table" aria-label="デュエルフィールド">
+      <div class="player-strip opponent-strip">
+        <div class="identity"><span class="seat">OPPONENT</span><strong>深海の観測者</strong><small id="ai-state">思考中ではありません</small></div>
+        <div class="life-block"><span>LIFE POINTS</span><strong id="ai-lp">8000</strong><div class="life-track"><i id="ai-life-bar"></i></div></div>
+        <div class="resource"><span>DECK</span><strong id="ai-deck-count">20</strong></div>
+        <div class="resource"><span>GRAVE</span><strong id="ai-grave-count">00</strong></div>
+      </div>
+
+      <div class="field-side opponent-side">
+        <div class="side-label"><span>OPPONENT FIELD</span><span class="zone-caption">MONSTER ZONE</span></div>
+        <div class="zones" id="ai-field"></div>
+      </div>
+
+      <div class="duel-divider"><span id="phase-label">YOUR MAIN PHASE</span><div class="phase-track"><i class="active"></i><i></i><i></i><i></i><i></i></div><span id="turn-hint">SELECT A CARD TO BEGIN</span></div>
+
+      <div class="field-side player-side">
+        <div class="side-label"><span>YOUR FIELD</span><span class="zone-caption">MONSTER ZONE</span></div>
+        <div class="zones" id="player-field"></div>
+        <div class="backrow-label"><span>SPELL / TRAP ZONE</span><span id="backrow-count">00 / 03</span></div>
+        <div class="zones backrow" id="player-backrow"></div>
+      </div>
+
+      <div class="player-strip player-strip-bottom">
+        <div class="identity"><span class="seat">YOU</span><strong>青き航海者</strong><small id="player-status">あなたのターンです</small></div>
+        <div class="life-block"><span>LIFE POINTS</span><strong id="player-lp">8000</strong><div class="life-track"><i id="player-life-bar"></i></div></div>
+        <div class="resource"><span>DECK</span><strong id="player-deck-count">20</strong></div>
+        <div class="resource"><span>GRAVE</span><strong id="player-grave-count">00</strong></div>
+      </div>
+    </section>
+
+    <section class="hand-area">
+      <div class="hand-heading"><div><span class="eyebrow">YOUR HAND</span><strong id="hand-count">HAND / 05</strong></div><div class="hand-note">カードを選択してアクションを実行</div></div>
+      <div class="hand" id="hand"></div>
+    </section>
+
+    <footer class="controlbar">
+      <div class="selection-readout"><span class="eyebrow">ACTION</span><strong id="selection-title">カードを選択してください</strong><small id="selection-detail">手札またはフィールドのカードをクリック</small></div>
+      <div class="action-buttons" id="action-buttons"></div>
+      <button class="end-button" id="end-turn">ターン終了<span>END TURN</span></button>
+    </footer>
+    <div class="event-toast" id="toast" aria-live="polite"></div>
+  </main>
+
+  <dialog id="rules-dialog">
+    <div class="dialog-head"><span class="eyebrow">DUEL PROTOCOL</span><button id="close-rules">閉じる</button></div>
+    <h2>遊び方</h2>
+    <p>自分のターンに手札のモンスターを１体召喚し、攻撃表示か守備表示で配置します。攻撃表示のモンスターはバトルフェイズに相手のモンスターか相手プレイヤーを攻撃できます。</p>
+    <p>魔法カードは選んで発動、罠カードはセットします。セットした罠は相手の攻撃時に自動で発動します。モンスター効果・魔法・戦闘で相手のライフを０にすれば勝利です。</p>
+    <p>先攻はドローなし。各ターン開始時に１枚ドローします。デッキ切れ、またはライフ０で敗北します。</p>
+    <button class="primary-button" id="start-duel">デュエルを開始</button>
+  </dialog>
+
+  <dialog id="result-dialog"><span class="eyebrow">DUEL RESULT</span><h2 id="result-title">勝利</h2><p id="result-copy"></p><button class="primary-button" id="rematch">もう一度プレイ</button></dialog>
+  <script src="game.js"></script>
+</body>
+</html>
