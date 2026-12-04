@@ -47,7 +47,7 @@ const CARD_BOOK={
  reaper:{name:'虚空の刈手',type:'monster',atk:1300,def:1300,desc:'隙を見逃さない。'},
  knight:{name:'黒曜の騎士',type:'monster',atk:1600,def:1200,desc:'黒曜の刃を構える。'},
  bolt:{name:'稲妻の獣',type:'monster',atk:900,def:1000,desc:'素早く駆け抜ける。'},
- sentinel:{name:'深紅の番人',type:'monster',atk:1200,def:1500,desc:'揺るがぬ守護者。'},blackness11:{name:'ﾌﾞﾗｯｸｧﾈｽ11',type:'monster',atk:1100,def:1100,desc:'ドロー時に特殊召喚。1ターンに3回攻撃。',attacksPerTurn:3},
+ sentinel:{name:'深紅の番人',type:'monster',atk:1200,def:1500,desc:'揺るがぬ守護者。'},blackness11:{name:'ﾌﾞﾗｯｸｧﾈｽ11',type:'monster',atk:1100,def:1100,desc:'別カードをドロー時に手札から特殊召喚。1ターンに3回攻撃。',attacksPerTurn:3},
  spark:{name:'混沌の火花',type:'spell',effect:'damage',desc:'相手に600ダメージ。'},
  recovery:{name:'再生の波動',type:'spell',effect:'heal',desc:'LPを500回復する。'},
  insight:{name:'深淵の洞察',type:'spell',effect:'draw',desc:'カードを1枚引く。'},
@@ -64,7 +64,7 @@ function newCard(key){const card=CARD_BOOK[key];return{...card,key,id:Math.rando
 let G;
 function freshGame(){G={player:{life:4000,deck:makeDeck(),hand:[],monsters:Array(5).fill(null),magic:Array(5).fill(null),fusion:null},enemy:{life:4000,deck:makeDeck(),hand:[],monsters:Array(5).fill(null),magic:Array(5).fill(null),fusion:null},turn:1,phase:'player',summoned:false,activated:false,selectedHand:null,selectedField:null,attackMode:false,attacked:[],log:[],ended:false};for(let i=0;i<5;i++){G.player.hand.push(drawCard(G.player));G.enemy.hand.push(drawCard(G.enemy))}render();}
 function drawCard(side){const key=side.deck.pop();return key?newCard(key):null}
-function specialSummonDrawn(sideName,card){if(!card||card.key!=='blackness11')return false;const side=G[sideName],slot=freeMonster(side);if(slot<0)return false;card.summonedTurn=G.turn;card.attacksThisTurn=0;side.monsters[slot]=card;say(`${sideName==='player'?'自分':'ライバル'}が${card.name}をドローして特殊召喚。`);return true}
+function specialSummonAfterDraw(sideName){const side=G[sideName],handIndex=side.hand.findIndex(card=>card.key==='blackness11');if(handIndex<0)return false;const slot=freeMonster(side);if(slot<0)return false;const card=side.hand.splice(handIndex,1)[0];card.summonedTurn=G.turn;card.attacksThisTurn=0;side.monsters[slot]=card;say(`${sideName==='player'?'自分':'ライバル'}が別カードをドローしたため、${card.name}を手札から特殊召喚。`);return true}
 function current(){return G.phase==='player'?G.player:G.enemy}
 function say(text){G.log.unshift(text);G.log=G.log.slice(0,5);renderLog()}
 function toast(text){const t=$('toast');t.textContent=text;t.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('show'),1500)}
@@ -76,7 +76,7 @@ function render(){if(!G)return;renderSlots('enemy','monsters');renderSlots('enem
 function activeStats(card){return card.atk+(card.boost||0)}
 function endGame(winner){if(G.ended)return;G.ended=true;$('resultTitle').textContent=winner==='player'?'YOU WIN':'YOU LOSE';$('resultText').textContent=winner==='player'?'混沌を制した。見事なデュエル！':'ライフポイントが尽きた。もう一度挑戦しよう。';$('result').classList.remove('hidden');render()}
 function checkEnd(){if(G.player.life<=0)endGame('enemy');if(G.enemy.life<=0)endGame('player')}
-function drawInto(side,count=1){for(let i=0;i<count;i++){const c=drawCard(side);if(c&&side.hand.length<8){if(!specialSummonDrawn(side===G.player?'player':'enemy',c))side.hand.push(c)}else if(c){side.life=Math.max(0,side.life-100);say('手札上限。カードを引けず100LPを失った。')}}}
+function drawInto(side,count=1){for(let i=0;i<count;i++){const c=drawCard(side);if(c&&side.hand.length<8){side.hand.push(c);if(c.key!=='blackness11')specialSummonAfterDraw(side===G.player?'player':'enemy')}else if(c){side.life=Math.max(0,side.life-100);say('手札上限。カードを引けず100LPを失った。')}}}
 function freeMonster(side){return side.monsters.findIndex(x=>!x)}
 function playSummon(){if(G.phase!=='player'||G.selectedHand===null)return;const c=G.player.hand[G.selectedHand],slot=freeMonster(G.player);if(!c||c.type!=='monster'||G.summoned||slot<0)return;c.summonedTurn=G.turn;c.attacksThisTurn=0;G.player.monsters[slot]=c;G.player.hand.splice(G.selectedHand,1);G.selectedHand=null;G.summoned=true;G.selectedField=null;say(`${c.name}を召喚。`);render()}
 function playCard(){if(G.phase!=='player'||G.selectedHand===null||G.activated)return;const c=G.player.hand[G.selectedHand];if(!c||!['spell','equip'].includes(c.type)||!G.player.magic.includes(null))return;if(c.type==='equip'){G.player.hand.splice(G.selectedHand,1);G.selectedHand=null;G.selectedField=null;G.pendingEquip=c;G.activated=true;G.attackMode=false;toast('装備先のモンスターを選択');render();return}const zone=G.player.magic.indexOf(null);G.player.magic[zone]=c;G.player.hand.splice(G.selectedHand,1);G.selectedHand=null;G.activated=true;render();setTimeout(()=>{if(c.effect==='damage'){G.enemy.life-=600;say(`${c.name}。相手に600ダメージ！`)}else if(c.effect==='damage2'){G.enemy.life-=300;say(`${c.name}。相手に300ダメージ。`)}else if(c.effect==='heal'){G.player.life=Math.min(4000,G.player.life+500);say(`${c.name}。自分のLPを500回復。`)}else if(c.effect==='draw'){drawInto(G.player);say(`${c.name}。カードを1枚ドロー。`)}G.player.magic[zone]=null;checkEnd();render()},220)}
