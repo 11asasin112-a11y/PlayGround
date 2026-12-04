@@ -57,7 +57,7 @@ const CARD_BOOK={
  mantle:{name:'混沌の外套',type:'equip',boost:300,desc:'装備した味方の攻撃力+300。'},
  seal:{name:'封印の刻印',type:'equip',boost:600,desc:'装備した味方の攻撃力+600。'}
 };
-const DECK_KEYS=['vanguard','wisp','striker','golem','crow','drake','reaper','knight','bolt','sentinel','blackness11','vanguard','striker','blackness11','spark','recovery','insight','rupture','edge','core','mantle'];
+const DECK_KEYS=['vanguard','wisp','striker','golem','crow','drake','reaper','knight','bolt','sentinel','blackness11','vanguard','striker','blackness11','eternitydra','eternitydra','spark','recovery','insight','rupture','edge','core','mantle'];
 const makeDeck=()=>shuffle([...DECK_KEYS]);
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function newCard(key){const card=CARD_BOOK[key];return{...card,key,id:Math.random().toString(36).slice(2,9),boost:card.type==='monster'?0:card.boost}}
