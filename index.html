@@ -47,7 +47,7 @@ const CARD_BOOK={
  reaper:{name:'虚空の刈手',type:'monster',atk:1300,def:1300,desc:'隙を見逃さない。'},
  knight:{name:'黒曜の騎士',type:'monster',atk:1600,def:1200,desc:'黒曜の刃を構える。'},
  bolt:{name:'稲妻の獣',type:'monster',atk:900,def:1000,desc:'素早く駆け抜ける。'},
- sentinel:{name:'深紅の番人',type:'monster',atk:1200,def:1500,desc:'揺るがぬ守護者。'},
+ sentinel:{name:'深紅の番人',type:'monster',atk:1200,def:1500,desc:'揺るがぬ守護者。'},blackness11:{name:'ブラックネス11',type:'monster',atk:1100,def:1100,desc:'暗闇に潜む第十一の影。'},
  spark:{name:'混沌の火花',type:'spell',effect:'damage',desc:'相手に600ダメージ。'},
  recovery:{name:'再生の波動',type:'spell',effect:'heal',desc:'LPを500回復する。'},
  insight:{name:'深淵の洞察',type:'spell',effect:'draw',desc:'カードを1枚引く。'},
@@ -57,7 +57,7 @@ const CARD_BOOK={
  mantle:{name:'混沌の外套',type:'equip',boost:300,desc:'装備した味方の攻撃力+300。'},
  seal:{name:'封印の刻印',type:'equip',boost:600,desc:'装備した味方の攻撃力+600。'}
 };
-const DECK_KEYS=['vanguard','wisp','striker','golem','crow','drake','reaper','knight','bolt','sentinel','vanguard','striker','spark','spark','recovery','insight','rupture','edge','core','mantle'];
+const DECK_KEYS=['vanguard','wisp','striker','golem','crow','drake','reaper','knight','bolt','sentinel','blackness11','vanguard','striker','blackness11','spark','recovery','insight','rupture','edge','core','mantle'];
 const makeDeck=()=>shuffle([...DECK_KEYS]);
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function newCard(key){const card=CARD_BOOK[key];return{...card,key,id:Math.random().toString(36).slice(2,9),boost:card.type==='monster'?0:card.boost}}
