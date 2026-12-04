@@ -46,7 +46,7 @@ const CARD_BOOK={
   eternitydra:{name:'ｴﾀﾆﾃｨｰﾄﾞ18',type:'monster',atk:2000,def:1000,desc:'戦闘では破壊されない永劫の龍',cannotBeDestroyedByBattle:true},
   emergency:{name:'ｴﾏｰｼﾞｪﾝｼｰ',type:'spell',effect:'cyberSearch',desc:'デッキからｻｲﾊﾞｰカードを2枚選んで手札に加える。'}
 };
-const DECK_KEYS=['cybervia','cybervalley','cyberdragon','blackness11','blackness11','eternitydra','eternitydra','emergency'];
+const DECK_KEYS=Object.keys(CARD_BOOK).flatMap(key=>Array(3).fill(key));
 const makeDeck=()=>shuffle([...DECK_KEYS]);
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function newCard(key){const card=CARD_BOOK[key];return{...card,key,id:Math.random().toString(36).slice(2,9),boost:card.type==='monster'?0:card.boost}}
