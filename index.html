@@ -33,11 +33,10 @@ body{display:grid;place-items:center}.app{width:min(1180px,100vw);height:min(820
 </div>
 <script>
 const $=s=>document.querySelector(s), uid=()=>Math.random().toString(36).slice(2);
-const $=s=>document.querySelector(s), uid=()=>Math.random().toString(36).slice(2);
 const cards=[
 {id:'c11',name:'11',atk:1100,def:1100,type:'monster',icon:'11'}];
 let S={pLife:8000,oLife:8000,turn:1,phase:'ドロー',selected:null,chain:[],summoned:false,attacked:new Set(),p:{hand:[],deck:[],gy:[],banish:[],monster:[null,null,null,null],magic:[null,null,null]},o:{hand:4,deck:20,gy:[],banish:[],monster:[null,null,null,null],magic:[null,null,null]}};
-function init(){for(let i=0;i<25;i++)S.p.deck.push({...cards[i%cards.length],uid:uid()});for(let i=0;i<5;i++)drawP();render();beginTurn();}
+function init(){for(let i=0;i<25;i++)S.p.deck.push({...cards[0],uid:uid()});for(let i=0;i<5;i++)drawP();render();beginTurn();}
 function drawP(){if(S.p.deck.length)S.p.hand.push(S.p.deck.shift())}
 function log(t){let el=$('#log');el.insertAdjacentHTML('afterbegin',`<div>${t}</div>`)}
 function toast(t){let e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(e.t);e.t=setTimeout(()=>e.style.display='none',1300)}
