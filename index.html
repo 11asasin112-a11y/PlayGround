@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>新超越 — 遊戯王OCG 盤面</title>
+<style>
+:root{--ink:#0d111b;--panel:#171d29;--cyan:#71c7ff;--deep:#12345e;--red:#db3f4b;--gold:#f3c969;--muted:#9aa4b5}
+*{box-sizing:border-box}body{margin:0;background:#090c12;color:#eef3fa;font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;overflow-x:hidden}
+.app{min-height:100vh;display:grid;grid-template-rows:auto 1fr auto;background:radial-gradient(circle at 50% 42%,#17243a 0,#0b1019 48%,#080a0f 100%)}
+.topbar{height:54px;display:flex;align-items:center;justify-content:space-between;padding:8px 18px;border-bottom:1px solid #30394a;background:#111620dd}.brand{font-family:serif;font-weight:900;letter-spacing:.18em;color:#dcecff}.brand b{color:var(--gold)}.lp{text-align:center}.lp strong{font-size:22px}.lp span{color:var(--muted);font-size:12px}.lp.enemy strong{color:#ff6875}.lp.player strong{color:#86baff}
+.board{width:min(1120px,calc(100vw - 24px));margin:10px auto;display:grid;grid-template-columns:130px 1fr 130px;gap:10px}.zone-column{display:grid;grid-template-rows:repeat(3,88px);gap:8px}.main-column{display:grid;grid-template-rows:88px 88px 88px 88px 88px;gap:8px}.side-zone{display:flex;flex-direction:column;gap:8px}.enemy{border-top:3px solid var(--red)}.player{border-bottom:3px solid #74aee8}
+.row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.zone{position:relative;border:1px solid #41516b;border-radius:7px;background:linear-gradient(145deg,#1b2637,#10151f);display:flex;align-items:center;justify-content:center;min-height:88px;cursor:pointer;transition:.15s;overflow:hidden}.zone:hover{border-color:#80baff;transform:translateY(-1px)}.zone .label{position:absolute;left:6px;top:5px;font-size:9px;color:#9fb0c8}.zone .count{position:absolute;right:6px;bottom:5px;font-size:11px;color:#bac5d4}.zone.selected{outline:2px solid var(--gold);box-shadow:0 0 20px #f3c96955}.zone.attack{animation:pulse 1s infinite}@keyframes pulse{50%{box-shadow:0 0 18px #87c5ff}}
+.fusion{background:linear-gradient(145deg,#1c3e66,#0b1a31);border-color:#4d86b8}.redside{background:linear-gradient(145deg,#34202a,#17151b)}.card{width:calc(100% - 12px);height:calc(100% - 12px);border-radius:5px;border:1px solid #d7a94d;background:linear-gradient(145deg,#eee1b5,#9c7b45);color:#17120b;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:4px;font-size:10px;font-weight:800}.card.enemy-card{background:linear-gradient(145deg,#dfb2b2,#9e555c);border-color:#ff7880}.card .atk{font-size:9px;margin-top:auto;align-self:flex-end;color:#2c2930}.card .pos{position:absolute;right:5px;top:5px;font-size:9px;color:#fff;background:#111a;padding:2px 4px;border-radius:3px}
+.fieldlabel{height:24px;display:flex;align-items:center;justify-content:center;color:#8b98aa;font-size:11px;letter-spacing:.12em}.hand{display:flex;gap:8px;align-items:center;min-height:88px}.hand .zone{flex:1}
+.controlbar{min-height:74px;border-top:1px solid #30394a;background:#10151ddd;display:flex;justify-content:center;align-items:center;gap:8px;padding:9px}.btn{border:1px solid #596780;border-radius:6px;background:linear-gradient(#263248,#182132);color:#eef3fa;height:46px;padding:0 16px;font-weight:800;cursor:pointer}.btn:hover{border-color:#9fc9ff}.btn.primary{background:linear-gradient(#4d75a5,#25466e);border-color:#77a7dc}.btn.danger{background:linear-gradient(#9d424c,#59252d);border-color:#c5656e}.chain{position:fixed;right:16px;bottom:92px;width:230px;border:1px solid #52627c;border-radius:8px;background:#111827f2;padding:10px;box-shadow:0 12px 40px #0009;display:none}.chain.show{display:block}.chain h3{margin:0 0 8px;font-size:13px}.chain-item{font-size:11px;padding:6px;border-left:2px solid var(--cyan);background:#1b2537;margin-top:5px}.toast{position:fixed;left:50%;bottom:88px;transform:translate(-50%,20px);background:#202b3df0;border:1px solid #6680a4;border-radius:20px;padding8px 14px;opacity:0;transition:.25s;font-size:12px}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:760px){.board{width:calc(100vw - 12px);grid-template-columns:70px 1fr 70px;gap:5px}.zone-column,.main-column{gap:5px}.zone-column{grid-template-rows:repeat(3,72px)}.main-column{grid-template-rows:72px 72px 72px 72px 72px}.row{gap:4px}.zone{min-height:72px}.zone .label{font-size:7px}.controlbar{overflow-x:auto;justify-content:flex-start}.btn{height:42px;padding:0 10px;font-size:12px}.hand{min-height:72px}.chain{right:8px;bottom:78px;width:210px}.topbar{padding:8px}.brand{font-size:12px}.lp strong{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar"><div class="brand">新超越 <b>OCG</b></div><div class="lp enemy"><span>相手 LP</span><br><strong id="enemyLP">8000</strong></div><div class="lp player"><span>自分 LP</span><br><strong id="playerLP">8000</strong></div></header>
+<main class="board">
+  <aside class="zone-column enemy"><div class="zone" data-zone="enemy-deck"><span class="label">デッキ</span><strong id="enemyDeckCount">40</strong></div><div class="zone" data-zone="enemy-extra"><span class="label">融合</span></div><div class="zone" data-zone="enemy-banished"><span class="label">除外</span></div></aside>
+  <section>
+    <div class="fieldlabel">相手フィールド</div><div class="row redside">
+      <div class="zone" data-zone="enemy-magic-1"><span class="label">魔・罠</span></div><div class="zone" data-zone="enemy-magic-2"><span class="label">魔・罠</span></div><div class="zone" data-zone="enemy-fusion"><span class="label">融合モンスター</span></div><div class="zone" data-zone="enemy-magic-3"><span class="label">魔・罠</span></div><div class="zone" data-zone="enemy-magic-4"><span class="label">魔・罠</span></div>
+    </div>
+    <div class="fieldlabel">相手モンスターゾーン</div><div class="row">
+      <div class="zone" data-zone="enemy-mon-1"><span class="label">モンスター</span></div><div class="zone" data-zone="enemy-mon-2"><span class="label">モンスター</span></div><div class="zone" data-zone="enemy-mon-3"><span class="label">モンスター</span></div><div class="zone" data-zone="enemy-mon-4"><span class="label">モンスター</span></div><div class="zone" data-zone="enemy-mon-5"><span class="label">モンスター</span></div>
+    </div>
+    <div class="fieldlabel">新超越 — フィールド</div><div class="hand" id="hand"></div>
+    <div class="fieldlabel">自分モンスターゾーン</div><div class="row">
+      <div class="zone" data-zone="player-mon-1"><span class="label">モンスター</span></div><div class="zone" data-zone="player-mon-2"><span class="label">モンスター</span></div><div class="zone fusion" data-zone="player-mon-fusion"><span class="label">融合モンスター</span></div><div class="zone" data-zone="player-mon-4"><span class="label">モンスター</span></div><div class="zone" data-zone="player-mon-5"><span class="label">モンスター</span></div>
+    </div>
+    <div class="row">
+      <div class="zone" data-zone="player-magic-1"><span class="label">魔・罠</span></div><div class="zone" data-zone="player-magic-2"><span class="label">魔・罠</span></div><div class="zone" data-zone="player-magic-3"><span class="label">魔・罠</span></div><div class="zone" data-zone="player-deck"><span class="label">デッキ</span><strong id="deckCount">40</strong></div><div class="zone" data-zone="player-grave"><span class="label">墓地</span><strong id="graveCount">0</strong></div>
+    </div>
+  </section>
+  <aside class="zone-column player"><div class="zone" data-zone="player-extra"><span class="label">融合</span></div><div class="zone" data-zone="player-banished"><span class="label">除外</span><strong id="banishCount">0</strong></div><div class="zone" data-zone="gy-swap"><span class="label">墓地</span></div></aside>
+</main>
+<nav class="controlbar"><button class="btn primary" id="summon">召喚</button><button class="btn" id="set">セット</button><button class="btn" id="attack">攻撃</button><button class="btn" id="activate">発動</button><button class="btn danger" id="chainBtn">チェーン確認</button><button class="btn" id="reset">リセット</button></nav>
+</div>
+<div class="chain" id="chain"><h3>チェーン確認</h3><div id="chainItems"><div class="chain-item">チェーンなし</div></div></div><div class="toast" id="toast"></div>
+<script>
+const hand=document.getElementById('hand'),toast=document.getElementById('toast');let selected=null,deck=40,grave=0,banish=0,enemyDeck=40,chain=[];
+const cards=[{name:'超越竜・零',atk:2500,def:2000,type:'融合モンスター'},{name:'青光騎士',atk:1800,def:1200,type:'モンスター'},{name:'超越の門',atk:0,def:0,type:'魔法カード'},{name:'反射の盾',atk:0,def:0,type:'罠カード'}];
+function cardEl(c,enemy=false){const d=document.createElement('div');d.className='card'+(enemy?' enemy-card':'');d.innerHTML=`<span class="pos">ATK</span><span>${c.name}</span>${c.atk?`<span class="atk">${c.atk} / ${c.def}</span>`:''}`;d.dataset.name=c.name;d.dataset.atk=c.atk||0;d.dataset.def=c.def||0;d.onclick=e=>{e.stopPropagation();select(d)};return d}
+function init(){hand.innerHTML='';cards.forEach(c=>{const z=document.createElement('div');z.className='zone';z.dataset.zone='hand';z.innerHTML='<span class="label">手札</span>';z.appendChild(cardEl(c));z.onclick=e=>select(z.querySelector('.card'));hand.appendChild(z)});const fusion=document.querySelector('[data-zone="player-mon-fusion"]');fusion.appendChild(cardEl({name:'蒼界融合竜',atk:2800,def:2200},false));document.querySelector('[data-zone="enemy-mon-2"]').appendChild(cardEl({name:'紅炎騎士',atk:1900,def:1500},true));document.querySelector('[data-zone="enemy-mon-4"]').appendChild(cardEl({name:'深淵魔神',atk:2200,def:1800},true));}
+function select(el){document.querySelectorAll('.selected').forEach(x=>x.classList.remove('selected'));selected=el;el.classList.add('selected');toastMsg((el.dataset.name||'カード')+' を選択')}
+function toastMsg(s){toast.textContent=s;toast.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>toast.classList.remove('show'),1600)}
+init();
+document.querySelectorAll('.zone').forEach(z=>z.addEventListener('click',e=>{if(e.target!==z)return;if(selected&&z.dataset.zone.startsWith('player-')){if(z.dataset.zone.includes('mon')||z.dataset.zone.includes('magic')){z.appendChild(selected);selected.classList.remove('selected');selected=null;toastMsg('フィールドへ移動')}}}));
+function clearSelect(){document.querySelectorAll('.selected').forEach(x=>x.classList.remove('selected'));selected=null}
+document.getElementById('summon').onclick=()=>{if(!selected){toastMsg('召喚するカードを選択');return}const z=[...document.querySelectorAll('[data-zone^="player-mon"]')].find(x=>!x.querySelector('.card'));if(z){z.appendChild(selected);toastMsg(selected.dataset.name+' を召喚');chain.unshift(selected.dataset.name+' の召喚');updateChain();clearSelect()}else toastMsg('モンスターゾーンが満杯')};
+document.getElementById('set').onclick=()=>{if(!selected){toastMsg('セットするカードを選択');return}selected.querySelector('.pos')?.remove();selected.style.background='linear-gradient(145deg,#15345a,#07101f)';selected.innerHTML='<span style="color:#86baff">SET</span>';toastMsg('裏側守備表示でセット');chain.unshift('カードのセット');updateChain();clearSelect()};
+document.getElementById('attack').onclick=()=>{if(!selected){toastMsg('攻撃するモンスターを選択');return}selected.classList.toggle('attack');const atk=Number(selected.dataset.atk||0);if(atk){const enemy=document.getElementById('enemyLP');enemy.textContent=Math.max(0,Number(enemy.textContent)-Math.floor(atk/8));chain.unshift(selected.dataset.name+' の攻撃');updateChain();toastMsg(selected.dataset.name+' 攻撃！')}clearSelect()};
+document.getElementById('activate').onclick=()=>{if(!selected){toastMsg('発動するカードを選択');return}chain.unshift((selected.dataset.name||'カード')+' の発動');updateChain();toastMsg('効果を発動しました')};
+function updateChain(){const el=document.getElementById('chainItems');el.innerHTML=chain.length?chain.map((x,i)=>`<div class="chain-item">C${chain.length-i}　${x}</div>`).join(''):'<div class="chain-item">チェーンなし</div>'}
+document.getElementById('chainBtn').onclick=()=>document.getElementById('chain').classList.toggle('show');
+document.getElementById('reset').onclick=()=>location.reload();
+document.querySelector('[data-zone="player-deck"]').onclick=()=>{if(deck>0){deck--;document.getElementById('deckCount').textContent=deck;toastMsg('デッキから1枚ドロー')}else toastMsg('デッキがありません')};
+document.querySelector('[data-zone="player-grave"]').onclick=()=>{if(selected){grave++;selected.remove();selected=null;document.getElementById('graveCount').textContent=grave;toastMsg('墓地へ送った')}else toastMsg('墓地へ送るカードを選択')};
+document.querySelector('[data-zone="player-banished"]').onclick=()=>{if(selected){banish++;selected.remove();selected=null;document.getElementById('banishCount').textContent=banish;toastMsg('除外した')}else toastMsg('除外するカードを選択')};
+</script>
+</body>
+</html>
