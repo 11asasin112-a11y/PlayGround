@@ -35,18 +35,7 @@ body{display:grid;place-items:center}.app{width:min(1180px,100vw);height:min(820
 const $=s=>document.querySelector(s), uid=()=>Math.random().toString(36).slice(2);
 const $=s=>document.querySelector(s), uid=()=>Math.random().toString(36).slice(2);
 const cards=[
-{id:'c01',name:'蒼界竜',atk:1800,def:1200,type:'monster',icon:'◆'},
-{id:'c02',name:'黒鋼騎士',atk:1500,def:1800,type:'monster',icon:'■'},
-{id:'c03',name:'焔の使徒',atk:2100,def:800,type:'monster',icon:'▲'},
-{id:'c04',name:'翠嶺の守護者',atk:1200,def:2400,type:'monster',icon:'●'},
-{id:'c05',name:'雷光の斬影',atk:2300,def:1000,type:'monster',icon:'▼'},
-{id:'c06',name:'深淵の魔導士',atk:1700,def:1600,type:'monster',icon:'★'},
-{id:'c07',name:'氷結竜レイナ',atk:1900,def:1400,type:'monster',icon:'❄'},
-{id:'c08',name:'古代機械兵',atk:2000,def:2000,type:'monster',icon:'▣'},
-{id:'c09',name:'魔法の翼',atk:0,def:0,type:'magic',icon:'△'}];
-const fusionCards=[
-{id:'f01',name:'融合・蒼炎の竜',atk:2900,def:2200,type:'fusion',icon:'◇'},
-{id:'f02',name:'融合・黒雷騎士',atk:2750,def:2100,type:'fusion',icon:'⬢'}];
+{id:'c11',name:'11',atk:1100,def:1100,type:'monster',icon:'11'}];
 let S={pLife:8000,oLife:8000,turn:1,phase:'ドロー',selected:null,chain:[],summoned:false,attacked:new Set(),p:{hand:[],deck:[],gy:[],banish:[],monster:[null,null,null,null],magic:[null,null,null]},o:{hand:4,deck:20,gy:[],banish:[],monster:[null,null,null,null],magic:[null,null,null]}};
 function init(){for(let i=0;i<25;i++)S.p.deck.push({...cards[i%cards.length],uid:uid()});for(let i=0;i<5;i++)drawP();render();beginTurn();}
 function drawP(){if(S.p.deck.length)S.p.hand.push(S.p.deck.shift())}
