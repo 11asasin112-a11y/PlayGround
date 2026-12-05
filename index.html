@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
-<title>NEW CHOYOKAI DUEL</title>
+<title>正統 DUEL</title>
 <style>
 :root{--bg:#05070b;--panel:#10151c;--line:#252d38;--cyan:#76b9ff;--red:#ed5a64;--gold:#d6b45f}
 *{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--bg);font-family:"Yu Gothic UI",system-ui,sans-serif;color:#edf3ff}
@@ -21,7 +21,7 @@ body{display:grid;place-items:center}.app{width:min(1180px,100vw);height:min(820
   <div class="handrow"><div class="side deck" id="pDeck">DECK</div><div class="p-hand" id="pHand"></div><div class="side gy" id="pGY">GY</div></div>
 </div>
 <aside class="panel" id="panel">
- <div class="brand"><span>新超越</span>&nbsp;<b>DUEL</b></div>
+ <div class="brand"><span>正統 DUEL</span></div>
  <div class="life black"><small>自分</small><strong id="pLife">8000</strong></div><div class="life red"><small>相手</small><strong id="oLife">8000</strong></div>
  <div class="phase">フェーズ　<b id="phase">メイン 1</b></div>
  <div class="log" id="log"></div>
@@ -33,43 +33,52 @@ body{display:grid;place-items:center}.app{width:min(1180px,100vw);height:min(820
 </div>
 <script>
 const $=s=>document.querySelector(s), uid=()=>Math.random().toString(36).slice(2);
+const $=s=>document.querySelector(s), uid=()=>Math.random().toString(36).slice(2);
 const cards=[
-{id:'n1',name:'蒼界竜',atk:1800,def:1200,type:'monster',icon:'◆'},
-{id:'n2',name:'黒鋼騎士',atk:1500,def:1800,type:'monster',icon:'■'},
-{id:'n3',name:'焔の使徒',atk:2100,def:800,type:'monster',icon:'▲'},
-{id:'n4',name:'魔法の翼',atk:0,def:0,type:'magic',icon:'△'},
-{id:'n5',name:'狩猟罠',atk:0,def:0,type:'trap',icon:'○'},
-{id:'n6',name:'融合：蒼炎',atk:2600,def:2000,type:'fusion',icon:'◇'}
-];
-let S={playerLife:8000,oppLife:8000,turn:1,phase:'メイン 1',selected:null,chain:[],p:{hand:[],deck:[],gy:[],banish:[],monster:[null,null,null,null],s:t=>null,magic:[null,null,null]},o:{hand:3,monster:[null,null,null,null],magic:[null,null,null]}};
-function init(){S.p.hand=[];S.p.deck=[];for(let i=0;i<25;i++)S.p.deck.push({...cards[i%6],uid:uid()});for(let i=0;i<6;i++)draw(false);render();log('DUEL START');}
-function draw(toopp=false){if(!S.p.deck.length)return;if(!toopp){S.p.hand.push(S.p.deck.shift())}else S.o.hand++;render();}
-function render(){
- $('#pLife').textContent=S.playerLife;$('#oLife').textContent=S.oppLife;$('#phase').textContent=S.phase;$('#pDeck').innerHTML=`DECK<span class="counter">${S.p.deck.length}</span>`;$('#pGY').innerHTML=`GY<span class="counter">${S.p.gy.length}</span>`;
- $('#oppRow').innerHTML='';let left=`<div class="side">EX<span class="counter">1</span></div>`;
- let opp=`<div class="zone"><span class="zone-name">融合</span></div>`;for(let i=0;i<4;i++){opp+=`<div class="zone" data-o-m="${i}"><span class="zone-name">モンスター</span>${cardHtml(S.o.monster[i])}</div>`}
- for(let i=0;i<3;i++){opp+=`<div class="zone backed"><span class="zone-name">魔・罠</span></div>`}
- $('#oppRow').innerHTML=left+`<div class="zone deck" style="display:grid"><span>DECK<br>${S.p.deck.length}</span></div>`+opp+`<div class="side banish">除外</div>`;
- $('#oppMain').innerHTML=`<div class="side gy">GY</div><div class="zone extra"><span class="zone-name">融合モンスター</span></div>`+Array.from({length:5},(_,i)=>`<div class="zone"><span class="zone-name">魔・罠</span></div>`).join('')+`<div class="side">DECK</div>`;
- $('#playerMain').innerHTML=`<div class="side gy">GY<br>${S.p.gy.length}</div><div class="zone extra" id="fusion"><span class="zone-name">融合ゾーン</span></div>`;
- for(let i=0;i<5;i++){let m=i<4?S.p.monster[i]:null;if(i<4)$('#playerMain').insertAdjacentHTML('beforeend',`<div class="zone" data-p-m="${i}"><span class="zone-name">モンスター</span>${m?cardHtml(m):''}</div>`);else $('#playerMain').insertAdjacentHTML('beforeend',`<div class="zone"><span class="zone-name">魔・罠</span></div>`)}
- $('#playerMain').insertAdjacentHTML('beforeend',`<div class="side banish">除外<br>${S.p.banish.length}</div>`);
- $('#pHand').innerHTML=S.p.hand.map((c,i)=>`<div class="hand-card ${S.selected?.uid===c.uid?'selected':''}" data-index="${i}"><div class="title">${c.name}</div><div class="art">${c.icon}</div><div class="stats">${c.type==='monster'||c.type==='fusion'?c.atk+'/'+c.def:'M/T':''}</div></div>`).join('');
- document.querySelectorAll('.hand-card').forEach(e=>e.onclick=()=>selectCard(+e.dataset.index));
-}
-function cardHtml(c){if(!c)return'';return `<div class="main-card ${c.pos||'attack'}"><div class="title">${c.name}</div><div class="art">${c.icon}</div><div class="stats">${c.type==='monster'||c.type==='fusion'?c.atk+'/'+c.def:'M/T'}</div></div>`}
-function selectCard(i){S.selected=S.p.hand[i];render();toast(`${S.selected.name} を選択`)}
+{id:'c01',name:'蒼界竜',atk:1800,def:1200,type:'monster',icon:'◆'},
+{id:'c02',name:'黒鋼騎士',atk:1500,def:1800,type:'monster',icon:'■'},
+{id:'c03',name:'焔の使徒',atk:2100,def:800,type:'monster',icon:'▲'},
+{id:'c04',name:'翠嶺の守護者',atk:1200,def:2400,type:'monster',icon:'●'},
+{id:'c05',name:'雷光の斬影',atk:2300,def:1000,type:'monster',icon:'▼'},
+{id:'c06',name:'深淵の魔導士',atk:1700,def:1600,type:'monster',icon:'★'},
+{id:'c07',name:'氷結竜レイナ',atk:1900,def:1400,type:'monster',icon:'❄'},
+{id:'c08',name:'古代機械兵',atk:2000,def:2000,type:'monster',icon:'▣'},
+{id:'c09',name:'魔法の翼',atk:0,def:0,type:'magic',icon:'△'}];
+const fusionCards=[
+{id:'f01',name:'融合・蒼炎の竜',atk:2900,def:2200,type:'fusion',icon:'◇'},
+{id:'f02',name:'融合・黒雷騎士',atk:2750,def:2100,type:'fusion',icon:'⬢'}];
+let S={pLife:8000,oLife:8000,turn:1,phase:'ドロー',selected:null,chain:[],summoned:false,attacked:new Set(),p:{hand:[],deck:[],gy:[],banish:[],monster:[null,null,null,null],magic:[null,null,null]},o:{hand:4,deck:20,gy:[],banish:[],monster:[null,null,null,null],magic:[null,null,null]}};
+function init(){for(let i=0;i<25;i++)S.p.deck.push({...cards[i%cards.length],uid:uid()});for(let i=0;i<5;i++)drawP();render();beginTurn();}
+function drawP(){if(S.p.deck.length)S.p.hand.push(S.p.deck.shift())}
 function log(t){let el=$('#log');el.insertAdjacentHTML('afterbegin',`<div>${t}</div>`)}
 function toast(t){let e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(e.t);e.t=setTimeout(()=>e.style.display='none',1300)}
-$('#summon').onclick=()=>{if(!S.selected||!['monster','fusion'].includes(S.selected.type)){toast('モンスターを選択');return}let i=S.p.monster.findIndex(x=>!x);if(i<0){toast('モンスターゾーンが満杯');return}let c=S.p.hand.splice(S.p.hand.findIndex(x=>x.uid===S.selected.uid),1)[0];c.pos='attack';S.p.monster[i]=c;S.selected=null;log(`${c.name} 召喚`);render()};
-$('#set').onclick=()=>{if(!S.selected){toast('カードを選択');return}let i=S.p.monster.findIndex(x=>!x);if(['monster','fusion'].includes(S.selected.type)&&i>=0){let c=S.p.hand.splice(S.p.hand.findIndex(x=>x.uid===S.selected.uid),1)[0];c.pos='defense';S.p.monster[i]=c;log(`${c.name} セット`)}else if(['magic','trap'].includes(S.selected.type)){S.p.hand=S.p.hand.filter(x=>x.uid!==S.selected.uid);S.p.gy.push(S.selected);log(`${S.selected.name} セット`)}S.selected=null;render()};
-$('#defend').onclick=()=>{if(!S.selected){let m=S.p.monster.find(x=>x);if(m){m.pos=m.pos==='defense'?'attack':'defense';log(`${m.name} 表示変更`);render()}else toast('モンスターを選択');return}let c=S.p.monster.find(x=>x?.uid===S.selected.uid);if(c){c.pos='defense';render()}};
-$('#attack').onclick=()=>{let mine=S.p.monster.find(x=>x?.pos==='attack');if(!mine){toast('攻撃可能モンスターなし');return}let target=S.o.monster.find(x=>x)||null;if(target){let d=mine.atk-target.atk;if(d>0){S.o.monster[S.o.monster.indexOf(target)]=null;S.oppLife-=0;log(`${mine.name} 攻撃成功`)}else if(d<0){S.playerLife+=d;log(`${mine.name} 戦闘破壊`)}else log('戦闘：引き分け')}else{S.oppLife-=mine.atk;log(`${mine.name} 攻撃！ライフ-${mine.atk}`)}render();if(S.oppLife<=0)endGame(true)};
-$('#activate').onclick=()=>{if(!S.selected){toast('カードを選択');return}S.chain.push(S.selected);S.p.hand=S.p.hand.filter(x=>x.uid!==S.selected.uid);S.p.gy.push(S.selected);log(`${S.selected.name} 発動`);S.selected=null;render()};
-$('#chainBtn').onclick=()=>{$('#modal').classList.add('on');$('#modalTitle').textContent=`チェーン確認（${S.chain.length}）`;$('#modalActions').innerHTML='<button id="chainOK">チェーン成立</button><button id="chainCancel">キャンセル</button>';$('#chainOK').onclick=()=>{S.chain=[];$('#modal').classList.remove('on');toast('チェーンを解決')};$('#chainCancel').onclick=()=>$('#modal').classList.remove('on')};
-$('#end').onclick=()=>{S.turn++;S.phase=S.turn%2?'メイン 1':'相手ターン';draw(false);log(`ターン ${S.turn} 開始`);render();setTimeout(()=>{S.phase='メイン 1';render()},900)};
-function endGame(win){$('#modal').classList.add('on');$('#modalTitle').textContent=win?'勝利':'敗北';$('#modalActions').innerHTML='<button id="again">再戦</button>';$('#again').onclick=()=>location.reload()}
-$('#saveBtn').onclick=()=>{localStorage.setItem('cho_yokai_replay',JSON.stringify(S));toast('リプレイをセーブ')};
+function beginTurn(){S.phase='ドロー';render();setTimeout(()=>{if(S.turn>1)drawP();S.phase='スタンバイ';log(`ターン${S.turn} ドローフェイズ`);render();setTimeout(()=>{S.phase='メイン 1';S.summoned=false;S.attacked.clear();log('メインフェイズ 1');render()},500)},500)}
+function render(){
+ $('#pLife').textContent=S.pLife;$('#oLife').textContent=S.oLife;$('#phase').textContent=S.phase;
+ $('#pDeck').innerHTML=`DECK<span class="counter">${S.p.deck.length}</span>`;$('#pGY').innerHTML=`GY<span class="counter">${S.p.gy.length}</span>`;
+ let opp=`<div class="zone extra"><span class="zone-name">融合モンスター</span></div>`;
+ for(let i=0;i<4;i++)opp+=`<div class="zone" data-o-m="${i}"><span class="zone-name">モンスター</span>${cardHtml(S.o.monster[i])}</div>`;
+ opp+=`<div class="zone backed"><span class="zone-name">魔・罠</span></div>`;
+ $('#oppRow').innerHTML=`<div class="side">EX<span class="counter">1</span></div><div class="zone deck"><span>DECK<br>${S.o.deck}</span></div>${opp}<div class="side banish">除外<br>${S.o.banish.length}</div>`;
+ $('#oppMain').innerHTML=`<div class="side gy">GY<br>${S.o.gy.length}</div><div class="zone extra"><span class="zone-name">融合ゾーン</span></div>`+Array.from({length:5},(_,i)=>`<div class="zone"><span class="zone-name">${i<3?'魔・罠':'魔・罠ゾーン'}</span></div>`).join('')+`<div class="side">相手</div>`;
+ $('#playerMain').innerHTML=`<div class="side gy">GY<br>${S.p.gy.length}</div><div class="zone extra"><span class="zone-name">融合ゾーン</span></div>`;
+ for(let i=0;i<4;i++)$('#playerMain').insertAdjacentHTML('beforeend',`<div class="zone" data-p-m="${i}"><span class="zone-name">モンスター</span>${cardHtml(S.p.monster[i])}</div>`);
+ $('#playerMain').insertAdjacentHTML('beforeend',`<div class="zone"><span class="zone-name">魔・罠ゾーン</span></div><div class="side banish">除外<br>${S.p.banish.length}</div>`);
+ $('#pHand').innerHTML=S.p.hand.map((c,i)=>`<div class="hand-card ${S.selected?.uid===c.uid?'selected':''}" data-index="${i}"><div class="title">${c.name}</div><div class="art">${c.icon}</div><div class="stats">${c.type==='monster'||c.type==='fusion'?c.atk+'/'+c.def:'M/T'}</div></div>`).join('');
+ document.querySelectorAll('.hand-card').forEach(e=>e.onclick=()=>{S.selected=S.p.hand[+e.dataset.index];render();toast(`${S.selected.name} を選択`)});
+}
+function cardHtml(c){if(!c)return'';return `<div class="main-card ${c.pos||'attack'}"><div class="title">${c.name}</div><div class="art">${c.icon}</div><div class="stats">${c.atk}/${c.def}</div></div>`}
+function selectedIndex(){return S.p.hand.findIndex(c=>c.uid===S.selected?.uid)}
+$('#summon').onclick=()=>{if(S.phase!=='メイン 1'&&S.phase!=='メイン 2'){toast('メインフェイズではない');return}if(S.summoned){toast('通常召喚はターンに1回');return}if(!S.selected||S.selected.type!=='monster'){toast('通常モンスターを選択');return}let i=S.p.monster.findIndex(x=>!x);if(i<0){toast('モンスターゾーンが満杯');return}let c=S.p.hand.splice(selectedIndex(),1)[0];c.pos='attack';c.summoned=true;c.attacked=false;S.p.monster[i]=c;S.summoned=true;S.selected=null;log(`${c.name} を通常召喚`);render()};
+$('#set').onclick=()=>{if(!S.selected){toast('カードを選択');return}let c=S.p.hand.splice(selectedIndex(),1)[0];if(c.type==='monster'||c.type==='fusion'){let i=S.p.monster.findIndex(x=>!x);if(i<0){S.p.hand.push(c);toast('ゾーンが満杯');return}c.pos='defense';c.set=true;c.attacked=false;S.p.monster[i]=c;log(`${c.name} をセット`)}else{S.p.gy.push(c);log(`${c.name} をセット（効果待機）`)}S.selected=null;render()};
+$('#defend').onclick=()=>{if(!S.selected){let m=S.p.monster.find(x=>x&&x.attacked);if(m)m.pos='defense';render();return}let c=S.p.monster.find(x=>x?.uid===S.selected?.uid);if(c){c.pos='defense';render();log(`${c.name} を守備表示に変更`)}};
+$('#attack').onclick=()=>{if(S.phase!=='バトルフェイズ'){toast('バトルフェイズへ進めてください');return}let mine=S.p.monster.find(x=>x&&x.pos==='attack'&&!x.attacked);if(!mine){toast('攻撃可能モンスターなし');return}mine.attacked=true;let i=S.o.monster.findIndex(x=>x);let target=i>=0?S.o.monster[i]:null;if(target){let d=mine.atk-target.atk;if(d>0){S.o.monster[i]=null;S.oLife-=d;S.o.gy.push(target);log(`${mine.name} が ${target.name} を戦闘破壊`)}else if(d<0){S.pLife+=d;S.p.gy.push(mine);S.p.monster[S.p.monster.indexOf(mine)]=null;log(`${mine.name} が戦闘で破壊`)}else{S.p.gy.push(mine);S.o.gy.push(target);S.p.monster[S.p.monster.indexOf(mine)]=null;S.o.monster[i]=null;log('同時戦闘破壊')}}else{S.oLife-=mine.atk;log(`${mine.name} の直接攻撃：${mine.atk}ダメージ`)}render();if(S.oLife<=0)endGame(true)};
+$('#activate').onclick=()=>{if(!S.selected){toast('カードを選択');return}S.chain.push(S.selected);S.p.hand.splice(selectedIndex(),1);S.p.gy.push(S.selected);log(`${S.selected.name} を発動`);S.selected=null;render()};
+$('#chainBtn').onclick=()=>{$('#modal').classList.add('on');$('#modalTitle').textContent=`チェーン確認（${S.chain.length}枚）`;$('#modalActions').innerHTML='<button id="chainOK">チェーン成立</button><button id="chainCancel">キャンセル</button>';$('#chainOK').onclick=()=>{S.chain=[];$('#modal').classList.remove('on');toast('チェーンを解決')};$('#chainCancel').onclick=()=>$('#modal').classList.remove('on')};
+$('#end').onclick=()=>{if(S.phase==='メイン 1'||S.phase==='メイン 2'){S.phase='バトルフェイズ';log('バトルフェイズ');render();setTimeout(()=>{S.phase='メイン 2';log('メインフェイズ 2');render()},2000);return}if(S.phase==='バトルフェイズ'||S.phase==='メイン 2'){S.phase='エンドフェイズ';log('エンドフェイズ');render();setTimeout(()=>{S.turn++;S.phase='ドロー';opponentTurn()},700)}};
+function opponentTurn(){S.phase='相手ターン';render();log('相手ターン開始');setTimeout(()=>{if(S.o.monster.every(x=>!x)){let normalMonsters=cards.filter(c=>c.type==='monster');let c={...normalMonsters[S.turn%normalMonsters.length],uid:uid(),pos:'attack',attacked:false};S.o.monster[0]=c;log(`相手は ${c.name} を召喚`)}for(let i=0;i<S.o.monster.length;i++){let m=S.o.monster[i];if(!m)continue;let t=S.p.monster.findIndex(x=>x);if(t>=0){let self=S.p.monster[t];if(m.atk>self.atk){S.pLife-=m.atk-self.atk;S.p.gy.push(self);S.p.monster[t]=null;log(`相手の攻撃で ${self.name} が破壊`)}else if(m.atk===self.atk){S.p.gy.push(self);S.p.monster[t]=null;log('相手と戦闘：引き分け')}else{S.oLife-=self.atk-m.atk}}else{S.pLife-=m.atk;log(`相手の直接攻撃：${m.atk}ダメージ`)}}render();if(S.pLife<=0){endGame(false);return}setTimeout(()=>beginTurn(),900)},1000)}
+function endGame(win){$('#modal').classList.add('on');$('#modalTitle').textContent=win?'勝利':'敗北';$('#modalActions').innerHTML='<button id="again">再戦</button><button id="saveReplay">リプレイ保存</button>';$('#again').onclick=()=>location.reload();$('#saveReplay').onclick=saveReplay}
+function saveReplay(){localStorage.setItem('seito_duel_replay',JSON.stringify(S));toast('リプレイをセーブ')}
+$('#saveBtn').onclick=saveReplay;
 window.addEventListener('keydown',e=>{if(e.key==='Escape')$('#modal').classList.remove('on')});
-init();
-</script></body></html>
+init();</script></body></html>
